@@ -1,0 +1,207 @@
+openapi: "3.1.0"
+info:
+  title: Intercom Runtime API
+  description: |
+    Intercom OAuth bidirectional connector — conversations + customers with HMAC-verified webhook ingestion.
+
+    OpenAPI 3.1.0 +
+    v2.5.68 server URL grammar + snake_case operationId + grounded schemas +
+    K9oErrorEnvelope component per broadcast-011 Rule 1+2.
+  version: "1.0.0"
+  contact: { name: Kilimanjaro, url: https://kilimanjaro.dev }
+
+servers:
+  - url: "{baseUrl}/@{projectSlug}/extensions/intercom/v1"
+    description: Intercom Runtime API (project-scoped, v2.5.68 URL grammar)
+    variables:
+      baseUrl:
+        default: "https://{orgSlug}.{apiHost}"
+        description: Org-scoped API base per subdomain routing mode
+      projectSlug:
+        default: "my-project"
+        description: Project slug (kebab-case; `[a-z][a-z0-9-]{1,62}`)
+
+tags:
+  - { name: lifecycle }
+  - { name: webhook }
+  - { name: sync }
+  - { name: conversations }
+
+paths:
+
+  /install:
+    post:
+      operationId: install
+      summary: Install / re-install extension
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /uninstall:
+    post:
+      operationId: uninstall
+      summary: Uninstall extension
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /oauth/complete:
+    post:
+      operationId: oauth_complete
+      summary: Complete OAuth installation
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /intercom:
+    post:
+      operationId: webhook_receive
+      summary: Webhook ingress (signature verified at gateway)
+      tags: [webhook]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /sync/status:
+    get:
+      operationId: sync_status
+      summary: Get per-account sync state
+      tags: [sync]
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /conversations/{conversation_id}/reply:
+    post:
+      operationId: conversations_reply
+      summary: Reply to conversation
+      tags: [conversations]
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /conversations/{conversation_id}/close:
+    post:
+      operationId: conversations_close
+      summary: Close conversation
+      tags: [conversations]
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /conversations/{conversation_id}/assign:
+    post:
+      operationId: conversations_assign
+      summary: Assign conversation
+      tags: [conversations]
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+components:
+  schemas:
+    K9oErrorEnvelope:
+      type: object
+      required: [ok, error, code]
+      properties:
+        ok: { type: boolean, enum: [false] }
+        error: { type: string }
+        code:
+          type: string
+          enum:
+            - K9O_VALIDATION_ERROR
+            - K9O_UNAUTHORIZED
+            - K9O_FORBIDDEN
+            - K9O_NOT_FOUND
+            - K9O_RATE_LIMITED
+            - K9O_BFF_INTERNAL_ERROR
+            - K9O_WEBHOOK_SIGNATURE_INVALID
+            - INTERCOM_TOKEN_EXPIRED
+            - INTERCOM_RATE_LIMITED
+            - INTERCOM_CONVERSATION_NOT_FOUND
